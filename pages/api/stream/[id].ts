@@ -1,5 +1,6 @@
 // pages/api/stream/[id].ts
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { trackMediaUrl } from '../../../lib/track-media';
 
 export const config = {
   api: { bodyParser: false },
@@ -19,9 +20,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // مهم جداً: لا نعمل fetch ولا stream للـ MP3 من داخل Vercel.
     // هذا يمنع استهلاك Fast Origin Transfer على Vercel.
-    const cdnUrl = `https://media.nashidona.net/file/nashidona/tracks/${id}.mp3`;
+    const cdnUrl = await trackMediaUrl(id);
 
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    res.setHeader('Cache-Control', 'no-store');
     return res.redirect(302, cdnUrl);
   } catch (e: any) {
     return res.status(500).json({ ok: false, error: e?.message || 'server_error' });
